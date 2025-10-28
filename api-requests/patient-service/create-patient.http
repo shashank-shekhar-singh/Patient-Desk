@@ -1,0 +1,10 @@
+POST http://localhost:4000/patients/createPatient
+Content-Type: application/json
+
+{
+  "name" : "S Singh",
+    "email" : "s123@abc.com",
+    "address" : "32, Noida, UP",
+    "dateOfBirth" : "1999-09-11",
+    "registeredDate" : "2025-07-24"
+}

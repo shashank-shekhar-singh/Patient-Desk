@@ -3,6 +3,7 @@ package com.patientdesk.service;
 import com.patientdesk.dto.PatientRequestDTO;
 import com.patientdesk.exception.EmailAlreadyExists;
 import com.patientdesk.exception.PatientNotFoundException;
+import com.patientdesk.grpc.BillingServiceGrpcClient;
 import com.patientdesk.mapper.PatientDTOMapper;
 import com.patientdesk.dto.PatientResponseDTO;
 import com.patientdesk.model.Patient;
@@ -18,10 +19,12 @@ public class PatientServiceImpl implements PatientService {
 
     private final PatientRepository repository;
     private final PatientDTOMapper mapper;
+    private final BillingServiceGrpcClient billingServiceGrpcClient;
 
-    public PatientServiceImpl(PatientRepository repository, PatientDTOMapper mapper) {
+    public PatientServiceImpl(PatientRepository repository, PatientDTOMapper mapper, BillingServiceGrpcClient billingServiceGrpcClient) {
         this.repository = repository;
         this.mapper = mapper;
+        this.billingServiceGrpcClient = billingServiceGrpcClient;
     }
 
     @Override
@@ -34,6 +37,13 @@ public class PatientServiceImpl implements PatientService {
     public PatientResponseDTO createPatient(PatientRequestDTO patientRequestDTO) {
         checkIfEmailAlreadyExists(patientRequestDTO);
         Patient newPatient = repository.save(mapper.toPatient(patientRequestDTO));
+
+        billingServiceGrpcClient.createBillingAccount(
+                newPatient.getId().toString(),
+                newPatient.getName(),
+                newPatient.getEmail()
+        );
+
         return mapper.toResponseDTO(newPatient);
     }
 
